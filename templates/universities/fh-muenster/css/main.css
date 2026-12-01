@@ -535,7 +535,7 @@ body {
 }
 
 /* ===========================================================================
-   9. Rueckweg zur /at/-Startseite (Element kommt aus js/main.js)
+   9. Rueckweg in den Bereich der Hochschule (Element kommt aus js/main.js)
 
    ACHTUNG: Dataverse setzt html{font-size:10px} (Bootstrap-3-Erbe).
    1rem sind 10px, nicht 16px. Deshalb hier px statt rem.
@@ -551,8 +551,9 @@ body {
   padding: 0 0 0 20px;
 }
 
-/* Favicon und "Startseite <Name>" statt Pfeil und "Startseite": neben dem
-   Namen einer Unter-Collection las sich "Startseite" als deren Startseite
+/* Favicon und "Bereich <Name>" statt Pfeil und "Startseite". Der Button
+   fuehrt seit 2026-12 auf die Collection der Hochschule und erscheint nur
+   in Unter-Collections; die Startseite (/at/) erreicht man ueber das Logo
    (Rueckmeldung Kontakt 2026-12). Etwas groesser als zuvor (15px, 121x36),
    weil der Button neben dem Logo zu klein wirkte. */
 a#dp-uni-home {

@@ -24,12 +24,14 @@
       DataPublication.nrw-Wortmarke, dann das Uni-Logo mit Link auf die
       Hochschul-Website (Spalte homepage). Hier: Uni-Logo nach vorn (DOM,
       nicht CSS-order, damit Tab-Reihenfolge und Optik gleich bleiben), Ziel
-      auf /at/<label>/, beide Logos mit alt-Text. gui.js setzt keinen.
-   2. Kopfzeile nativer Views: Button "Startseite <Name>" mit Favicon auf
-      /at/<label>/. "Startseite" allein las sich neben dem Namen einer
-      Unter-Collection als deren Startseite (Rueckmeldung FH Muenster
-      2026-12); der Name allein doppelt sich auf der Uni-Collection selbst
-      mit der Ueberschrift daneben.
+      auf /at/<label>/ (Startseite), beide Logos mit alt-Text. gui.js setzt
+      keinen.
+   2. Kopfzeile nativer Views: Button "Bereich <Name>" mit Favicon auf
+      /dataverse/<label> (Collection der Hochschule). Nur wenn die Kopfzeile
+      eine andere Collection zeigt, also in Unter-Collections und deren
+      Datensaetzen; sonst verlinkt der Name in der Kopfzeile schon dorthin.
+      Logo und Button fuehren damit auf verschiedene Ziele (Rueckmeldung
+      FH Muenster 2026-12: Button fuehrte gefuehlt "zur Laborgruppe").
 
    Label-agnostisch: Alias, Name, Logo und Favicon kommen aus
    window.UNIS_OVERVIEW, diese Fassung kann in jeden Uni-Ordner.
@@ -44,14 +46,17 @@
 (function () {
   "use strict";
 
+  function aliasFromHref(href) {
+    var parts = (href || "").split("?")[0].split("/").filter(Boolean);
+    return parts[0] === "dataverse" ? (parts[1] || null) : null;
+  }
+
   function currentAlias() {
     if (window.dvalias) return window.dvalias;  // /at/<label>/ setzt es
     var crumb = document.getElementById("breadcrumbLnk1");
     var header = document.querySelector(".dataverseHeaderDataverseName[href]");
-    var href = (crumb && crumb.getAttribute("href")) ||
-               (header && header.getAttribute("href")) || "";
-    var parts = href.split("/").filter(Boolean);
-    return parts[0] === "dataverse" ? (parts[1] || null) : null;
+    return aliasFromHref((crumb && crumb.getAttribute("href")) ||
+                         (header && header.getAttribute("href")));
   }
 
   function currentUni() {
@@ -100,12 +105,17 @@
       var nameCell = document.querySelector("#dataverseHeader .dataverseHeaderName");
       if (!nameCell || !nameCell.parentNode) return;  // /at/, Login, Konto -> no-op
 
+      // Kopfzeile zeigt schon die Hochschule (ihre Collection, Suche darin,
+      // Datensatz direkt darin).
+      var shown = nameCell.querySelector(".dataverseHeaderDataverseName[href]");
+      if (shown && aliasFromHref(shown.getAttribute("href")) === ctx.alias) return;
+
       var cell = document.createElement("div");
       cell.className = "dataverseHeaderCell dp-uni-home-cell";
 
       var link = document.createElement("a");
       link.id = "dp-uni-home";
-      link.href = "/at/" + ctx.alias + "/";
+      link.href = "/dataverse/" + ctx.alias;
 
       if (ctx.uni.favicon) {
         var icon = document.createElement("img");
@@ -121,7 +131,7 @@
         link.appendChild(arrow);
       }
       // Sichtbarer Text ist der Accessible Name, kein aria-label noetig.
-      link.appendChild(document.createTextNode("Startseite " + ctx.name));
+      link.appendChild(document.createTextNode("Bereich " + ctx.name));
       cell.appendChild(link);
 
       nameCell.parentNode.insertBefore(cell, nameCell.nextSibling);
