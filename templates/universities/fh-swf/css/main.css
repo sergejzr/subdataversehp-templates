@@ -574,3 +574,38 @@ a#dp-uni-home:focus-visible {
   outline: 2px solid var(--dp-home-accent, #333333);
   outline-offset: 3px;
 }
+
+/* ===========================================================================
+   11. Sidebar buttons and search field: alignment
+   ========================================================================== */
+/* Same block in every theme folder.
+   #actionButtonBlock (dataset and file page) stacks one .btn-group-justified
+   row per action (access, publish, edit, link, contact/share), and
+   custom-stylesheet.css stretches contact and share to full width, so they
+   stack as well. Bootstrap pulls each following button 1px to the left
+   (margin-left:-1px) so that side-by-side borders merge. Stacked, that
+   shifts "Share" out of the column and every frame touches the next one.
+   4px gap, no offset; (1,3,0) beats Bootstrap's (0,3,0). */
+#actionButtonBlock .btn-group-justified + .btn-group-justified {
+  margin-top: 4px;
+}
+#actionButtonBlock .btn-group-justified > .btn + .btn {
+  margin-left: 0;
+  margin-top: 4px;
+}
+/* custom-stylesheet.css rounds the right corners of every a.btn-default
+   (meant for the search button). With a gap, the link buttons in the stack
+   (contact, share, link, publish) look lopsided next to the square
+   button.btn-default, so they are square too. */
+#actionButtonBlock .btn-group-justified a.btn-default {
+  border-radius: 0 !important;
+}
+/* Search button next to an input (collection search, file search, navbar
+   search): the padding around the 20px glyph makes it 35 to 40px tall,
+   the input is 34px. #searchall is the landing-page search, sized by the
+   theme itself. */
+.input-group > .form-control:not(#searchall) ~ .input-group-btn > .btn {
+  height: 34px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
