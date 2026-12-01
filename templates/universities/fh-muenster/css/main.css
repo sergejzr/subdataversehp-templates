@@ -419,62 +419,87 @@ span.glyphicon-question-sign.tooltip-icon:hover {
 }
 
 /* ===========================================================================
-   6. Logo
-   Hintergrund (Diagonalmuster) laeuft ueber das CSV-background-Feld
-   (fhm-bg.svg) — KEINE CSS-Hero-Regel hier, sonst zwei Mechanismen fuers
-   selbe Element. Logo: fhm_Logo_Kurz_RGB.png (Original-CD-Dateiname),
-   1174x201 px = 5.84:1 — das flachste Logo im Verbund.
+   6. Logos: FH Muenster und DataPublication.nrw nebeneinander
+   Rueckmeldung Kontakt (2026-12): FH-Logo zu gross, DataPublication.nrw
+   soll daneben stehen. gui.js addLogos() baut beide Anker, zuerst
+   <a href="/"> mit der DaPu-Wortmarke, dann das Uni-Logo. js/main.js
+   stellt das Uni-Logo nach vorn und setzt Ziel (/at/fh-muenster/) und
+   alt-Texte. Die Trennlinie haengt an der Position (a + a), nicht am Bild:
+   faellt main.js aus, bleibt die umgekehrte Reihenfolge sauber.
+   Damit ist auch der 0x0 grosse, unbenannte Tab-Stop des ausgeblendeten
+   DaPu-Ankers weg (navigation-gui-js-analyse.md §3.2).
 
    Hausregel (tooling/visual-audit/logo-hausregel.md §3): beide Achsen
-   bleiben `auto`, gedeckelt wird ueber max-width UND max-height. Was
-   zuerst greift, greift; die andere Achse rechnet der Browser
-   verhaeltnistreu nach (CSS 2.1 §10.4). Keine Achse hart setzen — sonst
-   staucht es, sobald der Deckel greift; object-fit wird nicht gebraucht.
-   Hier bindet die Breite: 360px -> ~62px hoch. Vorher 180px -> 31px, weit
-   unter Bootstraps .navbar{min-height:50px} — dann bestimmt die Zeilenbox
-   den Abstand und die Restluecke faellt komplett nach unten. Genau das
-   meinte die Rueckmeldung des Kontakts ("Logo etwas nach oben verrueckt");
-   Groesse und Abstand sind derselbe Befund, nicht zwei (§2).
-   NICHT die 350px der Koeln-Vorlage als Hoehe lesen: das Koeln-Logo ist
-   2.2:1 und baut bei gleicher Breite 2.5x hoeher.
-   display: block statt inline — beseitigt die Basislinien-Luecke, erst
-   damit wirken margin-top/-bottom symmetrisch. margin 21px = (104 - 62)/2:
-   die Logohoehen duerfen sich zwischen den Hochschulen unterscheiden, das
-   Kopfband soll ueberall 104px hoch sein.
-   Beide Deckel muessen gesetzt werden (nicht `none`), weil
-   custom-stylesheet.css .header_logo auf max-width: 200px / height: 45px
-   zieht — und dieselbe Regel setzt padding-left: 20px. Zusammen mit
-   Bootstraps `* { box-sizing: border-box }` deckelte max-width damit die
-   BORDER-Box: 360 - 20 = 340px Bild, also 58.2px statt 61.6px hoch und
-   eine Logobox von 100.2px statt 104px (gemessen 2026-08-20). Deshalb
-   content-box: die Deckel gelten dem Bild, das Einrueckungs-Padding der
-   Plattform bleibt erhalten (linke Kante unveraendert bei 170px).
+   `auto`, Deckel ueber max-width UND max-height, Kopfband 104px.
+   FH-Logo 1174x201 (5.84:1): 42px hoch -> 245px breit, margin (104-42)/2.
+   Wortmarke 934x210 (4.45:1): 32px hoch -> 143px breit, margin (104-32)/2.
+   content-box: die Deckel gelten dem Bild, nicht dem 20px-Padding aus
+   custom-stylesheet.css .header_logo (Details: Fassung vor 2026-12).
+   Lockup bei 1024px: 441px breit, Menue beginnt bei 491px (gemessen
+   2026-12-01).
    ========================================================================== */
-img.header_logo[src*="dataverse_logo"] { display: none !important; }
-img.header_logo[src*="/at/fh-muenster/img/logo.png"] {
-  display: block !important;
-  box-sizing: content-box !important;  /* Deckel gelten dem Bild, nicht
-                                          dem 20px-Padding der Plattform */
-  width: auto !important;          /* beide auto -> Browser haelt das   */
-  height: auto !important;         /* Seitenverhaeltnis selbst ein      */
-  max-width: 360px !important;     /* custom-stylesheet.css: 200px      */
-  max-height: 80px !important;     /* custom-stylesheet.css: 45px       */
-  margin-top: 21px !important;     /* (104 - 62) / 2, Logobox 104px     */
-  margin-bottom: 21px !important;
+.navbar-header > a {
+  display: inline-block;
+  vertical-align: top;
 }
-/* Mobil (< 768px): In .navbar-header steht VOR dem Logo der Hamburger
-   (float: right, 43px). Passt die Logobox nicht daneben, rutscht sie
-   darunter (CSS 2.1 §9.5). Gemessen 2026-10-01 bei 375px: Oberkante 49.3px
-   statt 21, Navbar 136px, 5px horizontaler Scroll. Breite deshalb an den
-   Platz neben dem Button koppeln: 95px = 43 Toggle + 20 Padding + 32 Luft.
-   Margin = 52px - Breite / (2 * 5.8408) -> Box bleibt 104px; min() haelt
-   ab 455px den Deckel 360px. Details: logo-hausregel.md, Nachtrag
-   2026-10-01. */
+img.header_logo[src*="/at/fh-muenster/img/logo.png"],
+img.header_logo[src*="dataverse_logo"] {
+  display: block !important;
+  box-sizing: content-box !important;
+  width: auto !important;
+  height: auto !important;
+}
+img.header_logo[src*="/at/fh-muenster/img/logo.png"] {
+  max-width: 245px !important;
+  max-height: 42px !important;
+  margin-top: 31px !important;
+  margin-bottom: 31px !important;
+}
+img.header_logo[src*="dataverse_logo"] {
+  max-width: 143px !important;
+  max-height: 32px !important;
+  margin-top: 36px !important;
+  margin-bottom: 36px !important;
+}
+/* Trennlinie vor dem zweiten Logo, ersetzt dessen 20px-Einrueckung */
+.navbar-header > a + a > img.header_logo {
+  margin-left: 16px !important;
+  padding-left: 16px !important;
+  border-left: 2px solid var(--fhm-grey) !important;
+}
+/* Mobil (< 768px): In .navbar-header steht vor den Logos der Hamburger
+   (float: right). Neben ihm bleiben 100vw - 95px (43 Toggle + 20 Padding
+   + 32 Luft, wie bisher). Lockup ohne das erste Padding:
+   5.84h + 34 + 4.45 * (32/42)h = 9.23h + 34  ->  h = (100vw - 129px) / 9.23.
+   Wortmarke im selben Verhaeltnis 32/42 -> Divisor 12.11. Margin
+   52px - h/2 haelt die Box bei 104px. Gemessen 2026-12-01 bei 375px:
+   FH 156x27, Wortmarke 90x20, kein horizontaler Scroll. */
 @media (max-width: 767px) {
   img.header_logo[src*="/at/fh-muenster/img/logo.png"] {
-    max-width: min(360px, calc(100vw - 95px)) !important;
-    margin-top: calc(52px - min(360px, 100vw - 95px) / 11.6816) !important;
-    margin-bottom: calc(52px - min(360px, 100vw - 95px) / 11.6816) !important;
+    max-width: none !important;
+    max-height: min(42px, calc((100vw - 129px) / 9.23)) !important;
+    margin-top: calc(52px - min(42px, (100vw - 129px) / 9.23) / 2) !important;
+    margin-bottom: calc(52px - min(42px, (100vw - 129px) / 9.23) / 2) !important;
+  }
+  img.header_logo[src*="dataverse_logo"] {
+    max-width: none !important;
+    max-height: min(32px, calc((100vw - 129px) / 12.11)) !important;
+    margin-top: calc(52px - min(32px, (100vw - 129px) / 12.11) / 2) !important;
+    margin-bottom: calc(52px - min(32px, (100vw - 129px) / 12.11) / 2) !important;
+  }
+}
+/* Unter 360px waere die Wortmarke unter 17px hoch und nicht mehr lesbar
+   (wie dev-bridgit §8): dann nur das FH-Logo, Groesse wie vor 2026-12. */
+@media (max-width: 359px) {
+  .navbar-header > a[href="/"] { display: none !important; }
+  .navbar-header > a > img.header_logo[src*="/at/fh-muenster/img/logo.png"] {
+    max-height: none !important;
+    max-width: calc(100vw - 95px) !important;
+    margin-top: calc(52px - (100vw - 95px) / 11.68) !important;
+    margin-bottom: calc(52px - (100vw - 95px) / 11.68) !important;
+    margin-left: 0 !important;
+    padding-left: 20px !important;
+    border-left: 0 !important;
   }
 }
 .navigate-icon[src*="dp-logo"] { display: none !important; }
@@ -526,16 +551,31 @@ body {
   padding: 0 0 0 20px;
 }
 
+/* Favicon und "Startseite <Name>" statt Pfeil und "Startseite": neben dem
+   Namen einer Unter-Collection las sich "Startseite" als deren Startseite
+   (Rueckmeldung Kontakt 2026-12). Etwas groesser als zuvor (15px, 121x36),
+   weil der Button neben dem Logo zu klein wirkte. */
 a#dp-uni-home {
-  display: inline-block;
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   color: var(--dp-home-accent, #333333) !important;
   text-decoration: none;
-  padding: 7px 14px;
+  padding: 7px 14px 7px 10px;
   border: 2px solid var(--dp-home-accent, #333333);
+  border-radius: 2px;
+}
+
+/* Weisser Grund, damit das Favicon im Hover (Akzentfarbe) sichtbar bleibt */
+a#dp-uni-home > img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
   border-radius: 2px;
 }
 
@@ -555,3 +595,21 @@ a#dp-uni-home:focus-visible {
   outline-offset: 3px;
 }
 
+/* Mobil: Button in eigene Zeile. Sonst bricht der Collection-Name
+   buchstabenweise um (gemessen 2026-12-01 bei 375px: Namenszelle 65px).
+   :has() begrenzt das Flex-Layout auf Kopfzeilen mit diesem Button. */
+@media (max-width: 767px) {
+  #dataverseHeader .dataverseHeaderBlock:has(.dp-uni-home-cell) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  #dataverseHeader .dataverseHeaderBlock:has(.dp-uni-home-cell) > .dataverseHeaderName {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .dp-uni-home-cell {
+    flex-basis: 100%;
+    padding: 12px 0 0 0;
+  }
+}
